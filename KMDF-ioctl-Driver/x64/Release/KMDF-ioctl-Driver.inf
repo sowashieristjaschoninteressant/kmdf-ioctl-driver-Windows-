@@ -1,0 +1,62 @@
+;
+; KMDF-ioctl-Driver.inf
+;
+
+[Version]
+Signature   = "$WINDOWS NT$"
+Class       = System ; TODO: specify appropriate Class
+ClassGuid   = {4d36e97d-e325-11ce-bfc1-08002be10318} ; TODO: specify appropriate ClassGuid
+Provider    = %ManufacturerName%
+CatalogFile = KMDF-ioctl-Driver.cat
+DriverVer = 08/13/2026,23.23.6.988
+PnpLockdown = 1
+
+[DestinationDirs]
+DefaultDestDir = 13
+
+[SourceDisksNames]
+1 = %DiskName%,,,""
+
+[SourceDisksFiles]
+KMDF-ioctl-Driver.sys = 1,,
+
+;*****************************************
+; Install Section
+;*****************************************
+
+[Manufacturer]
+%ManufacturerName% = Standard,NTamd64.10.0...16299 ; %13% support introduced in build 16299
+
+[Standard.NTamd64.10.0...16299]
+%KMDF-ioctl-Driver.DeviceDesc% = KMDF-ioctl-Driver_Device, Root\KMDF-ioctl-Driver ; TODO: edit hw-id
+
+[KMDF-ioctl-Driver_Device.NT]
+CopyFiles = File_Copy
+
+[File_Copy]
+KMDF-ioctl-Driver.sys
+
+;-------------- Service installation
+[KMDF-ioctl-Driver_Device.NT.Services]
+AddService = KMDF-ioctl-Driver,%SPSVCINST_ASSOCSERVICE%, KMDF-ioctl-Driver_Service_Inst
+
+; -------------- KMDF-ioctl-Driver driver install sections
+[KMDF-ioctl-Driver_Service_Inst]
+DisplayName    = %KMDF-ioctl-Driver.SVCDESC%
+ServiceType    = 1               ; SERVICE_KERNEL_DRIVER
+StartType      = 3               ; SERVICE_DEMAND_START
+ErrorControl   = 1               ; SERVICE_ERROR_NORMAL
+ServiceBinary  = %13%\KMDF-ioctl-Driver.sys
+
+[KMDF-ioctl-Driver_Device.NT.Wdf]
+KmdfService = KMDF-ioctl-Driver, KMDF-ioctl-Driver_wdfsect
+
+[KMDF-ioctl-Driver_wdfsect]
+KmdfLibraryVersion = 1.15
+
+[Strings]
+SPSVCINST_ASSOCSERVICE = 0x00000002
+ManufacturerName = "<Your manufacturer name>" ;TODO: Replace with your manufacturer name
+DiskName = "KMDF-ioctl-Driver Installation Disk"
+KMDF-ioctl-Driver.DeviceDesc = "KMDF-ioctl-Driver Device"
+KMDF-ioctl-Driver.SVCDESC = "KMDF-ioctl-Driver Service"

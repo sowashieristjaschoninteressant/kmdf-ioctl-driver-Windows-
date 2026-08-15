@@ -1,0 +1,12 @@
+<Solution>
+  <Configurations>
+    <Platform Name="ARM64" />
+    <Platform Name="x64" />
+  </Configurations>
+  <Project Path="ioctlUser/ioctlUser.vcxproj" Id="bdf323ea-6d12-4669-8911-e84e3aa8111c">
+    <Platform Project="x64" />
+  </Project>
+  <Project Path="KMDF-ioctl-Driver/KMDF-ioctl-Driver.vcxproj">
+    <Deploy />
+  </Project>
+</Solution>

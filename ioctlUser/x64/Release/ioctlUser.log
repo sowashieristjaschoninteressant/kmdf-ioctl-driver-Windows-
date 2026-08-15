@@ -1,0 +1,6 @@
+﻿  ioctlUser.cpp
+  Generating code
+  Previous IPDB not found, fall back to full compilation.
+  All 6 functions were compiled because no usable IPDB/IOBJ from previous compilation was found.
+  Finished generating code
+  ioctlUser.vcxproj -> C:\Users\Dem Leon sein Pc\source\repos\KMDF-ioctl-Driver\x64\Release\ioctlUser.exe
