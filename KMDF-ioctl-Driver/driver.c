@@ -48,15 +48,6 @@ VOID EvtIoDeviceControl(WDFQUEUE Queue,
             &length
         );
 
-        
-
-
-        if (NT_SUCCESS(status)) {
-
-            WdfRequestCompleteWithInformation(Request, STATUS_SUCCESS, length);
-            return;
-        }
-
         const char message[] = "Hello from kernel";
         size_t messageLength = sizeof(message);
 

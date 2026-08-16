@@ -1,5 +1,7 @@
-.vs/ 
-Release/ 
-x64 
-packages 
-x64/ 
+.vs/
+x64/
+Debug/
+Release/
+*.vcxproj.user
+*.suo
+*.user
