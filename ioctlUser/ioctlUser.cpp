@@ -13,20 +13,19 @@
 #define info(fmt ,...) printf("[=] " fmt "\n", __VA_ARGS__)
 #define okay(fmt, ...) printf("[+] " fmt "\n", __VA_ARGS__)
 
-int main() {
-    HANDLE hDevice;
-    DWORD bytesReturned;
 
+PSP_DEVICE_INTERFACE_DETAIL_DATA_W getDevInterfaceDetails(const GUID* guid) {
+       
     HDEVINFO deviceInfo = SetupDiGetClassDevsW(
-        &GUID_DEVINTERFACE_KMDF_IOCTL_DEMO,
+        guid,
         NULL,
         NULL,
         DIGCF_PRESENT | DIGCF_DEVICEINTERFACE
     );
 
     if (deviceInfo == INVALID_HANDLE_VALUE) {
-        printf("[-] SetupDiGetClassDevs failed %lu\n", GetLastError());
-        return -1;
+        warn("SetupDiGetClassDevs failed % lu\n", GetLastError());
+        abort();
     }
 
     SP_DEVICE_INTERFACE_DATA interfaceData = { 0 };
@@ -40,7 +39,7 @@ int main() {
         &interfaceData
     )) {
         warn("SetupDiEnumDeviceInterfaces failed: %lu ", GetLastError());
-        return -1;
+        abort();
     }
 
     DWORD requiredSize = 0;
@@ -59,7 +58,7 @@ int main() {
 
     if (!detailData) {
         SetupDiDestroyDeviceInfoList(deviceInfo);
-        return 1;
+        abort();
     }
 
     detailData->cbSize = sizeof(SP_DEVICE_INTERFACE_DETAIL_DATA_W);
@@ -77,8 +76,17 @@ int main() {
 
         free(detailData);
         SetupDiDestroyDeviceInfoList(deviceInfo);
-        return 1;
+        abort();
     }
+
+    return detailData;
+}
+
+int main() {
+    HANDLE hDevice;
+    DWORD bytesReturned;
+
+    PSP_DEVICE_INTERFACE_DETAIL_DATA_W detailData =  getDevInterfaceDetails(&GUID_DEVINTERFACE_KMDF_IOCTL_DEMO);
 
     wprintf(L"Device path: %ls\n", detailData->DevicePath);
 
@@ -101,16 +109,19 @@ int main() {
 
     okay("handle opened successfully!");
 
-    char buffer[128] = "Hello from user mode";
+    char Ibuffer[21] = "Hello from user mode";
+    char Obuffer[50];
+
+
 
     // damn the acctuall ioctl call
     BOOL success = DeviceIoControl(
         hDevice,
         IOCTL_ECHO,
-        buffer,
-        sizeof(buffer),
-        buffer,
-        sizeof(buffer),
+        Ibuffer,
+        sizeof(Ibuffer),
+        Obuffer,
+        sizeof(Obuffer),
         &bytesReturned,
         NULL
     );
@@ -122,7 +133,7 @@ int main() {
     }
 
     okay("ioctl successfull! ");
-    okay("Received: %s", buffer);
+    okay("Received: %s", Obuffer);
 
     CloseHandle(hDevice);
     return 0;

@@ -39,15 +39,16 @@ VOID EvtIoDeviceControl(WDFQUEUE Queue,
     switch (IoControlCode) {
     case IOCTL_ECHO: {
 
-        PVOID Ibuffer = NULL;
-        size_t Ilength = 0;
-
+        PVOID Obuffer = NULL;
+        size_t Olength = 0;
+        const char suffix[] = "| from kernel KMDF";
+        size_t suffixLen = sizeof(suffix);
         // 1. retrieve input buffer METHOD_BUFFERED
       
-        status = WdfRequestRetrieveInputBuffer(Request,
+        status = WdfRequestRetrieveOutputBuffer(Request,
             1,
-            &Ibuffer,
-            &Ilength);
+            &Obuffer,
+            &Olength);
 
         if (!NT_SUCCESS(status)) {
             WdfRequestComplete(Request, status);
@@ -56,17 +57,27 @@ VOID EvtIoDeviceControl(WDFQUEUE Queue,
 
         // 2. okay now i dont rly check for nulltermination. i mean i do i just stop making the chars to uppercase idk if thats such a crazy good idea
         
-        char* str = (char*)Ibuffer;
+        char* str = (char*)Obuffer;
 
-        for (size_t i = 0; i < Ilength; i++) {
+        for (size_t i = 0; i < Olength; i++) {
             str[i] = RtlUpperChar(str[i]);
         }
+
+        if (inputBufferLength + suffixLen + 1 > outputBufferLength) {
+            WdfRequestComplete(Request, STATUS_BUFFER_TOO_SMALL);
+            return;
+        }
+        
+        RtlCopyMemory(str + inputBufferLength - 1, suffix, suffixLen);
+
+        str[inputBufferLength - 1 + suffixLen] = '\0';
+
 
         // 3. copy the modified data back
         WdfRequestCompleteWithInformation(
             Request,
             STATUS_SUCCESS,
-            inputBufferLength
+            outputBufferLength
         );
 
         return;
