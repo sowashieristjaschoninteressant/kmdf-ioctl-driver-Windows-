@@ -3,6 +3,9 @@
     <Platform Name="ARM64" />
     <Platform Name="x64" />
   </Configurations>
+  <Folder Name="/Shared/">
+    <File Path="shared.h" />
+  </Folder>
   <Project Path="ioctlUser/ioctlUser.vcxproj" Id="bdf323ea-6d12-4669-8911-e84e3aa8111c">
     <Platform Project="x64" />
   </Project>

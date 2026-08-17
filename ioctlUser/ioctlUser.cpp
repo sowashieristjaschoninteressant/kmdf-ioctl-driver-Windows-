@@ -3,7 +3,8 @@
 #include <SetupAPI.h>
 #include <stdlib.h>
 #include <winioctl.h>
-#include <initguid.h>
+
+#include "../shared.h"
 
 #pragma comment(lib, "setupapi.lib")
 
@@ -11,19 +12,6 @@
 #define warn(fmt ,...) printf("[-] " fmt "\n", __VA_ARGS__)
 #define info(fmt ,...) printf("[=] " fmt "\n", __VA_ARGS__)
 #define okay(fmt, ...) printf("[+] " fmt "\n", __VA_ARGS__)
-
-DEFINE_GUID(GUID_DEVINTERFACE_KMDF_IOCTL_DEMO,
-    0x12345678, 0x1234, 0x1234,
-    0x12, 0x34, 0x12, 0x34,
-    0x56, 0x78, 0x90, 0xAB
-);
-
-#define IOCTL_ECHO CTL_CODE( \
-    FILE_DEVICE_UNKNOWN, \
-    0x800,\
-    METHOD_BUFFERED,\
-    FILE_ANY_ACCESS\
-)
 
 int main() {
     HANDLE hDevice;

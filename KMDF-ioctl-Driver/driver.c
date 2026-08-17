@@ -1,6 +1,5 @@
 #include "Driver.h"
-
-
+#include <vadefs.h>
 
 NTSTATUS DriverEntry(
     PDRIVER_OBJECT DriverObject,
@@ -33,42 +32,41 @@ VOID EvtIoDeviceControl(WDFQUEUE Queue,
 {
 
     UNREFERENCED_PARAMETER(Queue);
-    UNREFERENCED_PARAMETER(inputBufferLength);
+    UNREFERENCED_PARAMETER(outputBufferLength);
 
     NTSTATUS status = STATUS_SUCCESS;
 
     switch (IoControlCode) {
     case IOCTL_ECHO: {
-        PVOID buffer;
-        size_t length;
-        status = WdfRequestRetrieveInputBuffer(
-            Request,
+
+        PVOID Ibuffer = NULL;
+        size_t Ilength = 0;
+
+        // 1. retrieve input buffer METHOD_BUFFERED
+      
+        status = WdfRequestRetrieveInputBuffer(Request,
             1,
-            &buffer,
-            &length
-        );
+            &Ibuffer,
+            &Ilength);
 
-        const char message[] = "Hello from kernel";
-        size_t messageLength = sizeof(message);
-
-        if (outputBufferLength < messageLength) {
-            WdfRequestComplete(
-                Request,
-                STATUS_BUFFER_TOO_SMALL
-            );
+        if (!NT_SUCCESS(status)) {
+            WdfRequestComplete(Request, status);
             return;
         }
 
-        RtlCopyMemory(
-            buffer,
-            message,
-            messageLength
-        );
+        // 2. okay now i dont rly check for nulltermination. i mean i do i just stop making the chars to uppercase idk if thats such a crazy good idea
+        
+        char* str = (char*)Ibuffer;
 
+        for (size_t i = 0; i < Ilength; i++) {
+            str[i] = RtlUpperChar(str[i]);
+        }
+
+        // 3. copy the modified data back
         WdfRequestCompleteWithInformation(
             Request,
             STATUS_SUCCESS,
-            messageLength
+            inputBufferLength
         );
 
         return;
@@ -130,7 +128,5 @@ NTSTATUS EvtDeviceAdd(
         return status;
     }
 
-
     return STATUS_SUCCESS;
-
 }
